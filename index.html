@@ -5,7 +5,7 @@
 <script>
 // 在这里改数字或引号里的内容。保存后刷新，单击开关音乐，双击重播动画。
 const config = {
-  message: "Merry Christmas，恩恩",
+  message: "Merry Christmas,恩恩",
   treeWidth: 0.92, // 树宽比例
   brightness: 2, // 光点亮度
   codeTop: 8, // 左边代码距离顶部的百分比
@@ -31,7 +31,7 @@ pre{position:absolute;left:4%;top:8%;height:52%;width:25%;overflow:hidden;white-
 <main><canvas width="1600" height="900"></canvas><div></div><pre></pre></main>
 <script>
 const c=document.querySelector('canvas').getContext('2d'), label=document.querySelector('div');
-label.innerHTML='Merry Christmas，<span style="font-size:60%;font-family:STXingkai,KaiTi,cursive;font-style:italic;">恩恩</span>';
+label.innerHTML='Merry Christmas,<span style="font-size:68%;font-family:STXingkai,KaiTi,cursive;font-style:italic;margin-left:0.12em;">恩恩</span>';
 label.style.fontFamily=config.font+',KaiTi,"STKaiti","Songti SC",serif' ;
 
 const code=document.querySelector('pre');
@@ -110,9 +110,9 @@ const snow=make(config.snow,()=>[random()*1600,random()*900,random()**3*4+1,rand
 // 以树枝为单位生成针叶，越靠近树顶，半径越小
 const branches=make(300,i=>{
  let h=(i+random())/300,angle=i*2.4,r=254*config.treeWidth*(1-h)**.81*(.65+.35*random());
- return [h,angle,r,make(72,()=>[random(),noise(),noise(),random()**4*2.9+.7])];
+ return [h,angle,r,make(180,()=>[random(),noise(),noise(),random()**4*2.9+.7])];
 });
-const rings=make(3300,i=>[random()*TAU,320+(i%4)*102+noise()*10,random()*2.7]);
+const rings=make(6500,i=>[random()*TAU,320+(i%4)*102+noise()*10,random()*2.7]);
 function spiral(u){
  let angle=u*TAU*config.turns+1.9,r=345*config.treeWidth*(1-u)**.94;
  return [800+r*cos(angle),729-557*u+sin(angle)*r*.092];
@@ -182,15 +182,62 @@ function frame(ms){
   let fade=clamp((progress-h)*19);
   if(!fade)continue;
   let a=angle+spin,X=cos(a)*r,Z=sin(a)*r;
-  c.fillStyle=[config.color,"#ffffff","#ffd700","#ffb6d9","#d8b4fe","#a8ffe0"][Math.floor(h*300)%6];
+ c.fillStyle=["#a6c8ff","#ff9ecb","#ffe09a","#b69cff","#8ce8d5","#e4efff"][Math.floor(h*300)%6];
   for(let [u,j,k,q] of needles){
-   let x=800+X*u+j*(7+u*16),y=695-h*530+Z*u*.1+u*43+k*14-14*u**5;
-   dot(x,y,q*1.08,config.brightness*fade*(.23+.13*sin(a)+.21*u)*(.8+.2*sin(t*2+j*12)));
+   let x=800+X*u+j*(10+u*24),y=695-h*530+Z*u*.1+u*43+k*14-14*u**5;
+   dot(x,y,q*0.65,config.brightness*fade*(.23+.13*sin(a)+.21*u)*(.8+.2*sin(t*2+j*12)));
   }
-  if(Math.round(h*300)%8===0){
+  if(Math.round(h*300)%12===0){
    let x=800+X*.88,y=732-h*530+Z*.085;
-   halo(x,y,16,['#ff2949','#ffc64b','#c7eaff','#ff85d5','#b388ff','#80ffcc'][Math.floor(h*300)%6],fade*.95);
-   halo(x-2,y-2,3,'#fff',fade);
+   
+let type=Math.floor(h*300/12)%4;
+c.save();
+c.globalAlpha=fade*.8;
+c.globalCompositeOperation='source-over';
+
+if(type===0 || type===1){
+  // 红色和金色圣诞挂球
+  let g=c.createRadialGradient(x-2,y-3,1,x,y,6);
+  g.addColorStop(0,type===0?'#ffcaca':'#fff8d0');
+  g.addColorStop(.4,type===0?'#e83d55':'#edb94b');
+  g.addColorStop(1,type===0?'#710d25':'#976019');
+  c.fillStyle=g;
+  c.beginPath();
+  c.arc(x,y,6,0,Math.PI*2);
+  c.fill();
+  c.fillStyle='#d9bf86';
+  c.fillRect(x-2,y-8,4,3);
+}else if(type===2){
+  // 暖金色小灯
+  halo(x,y,22,'#ffce65',fade*.65);
+  c.globalAlpha=fade;
+  c.fillStyle='#fff0b0';
+  c.beginPath();
+  c.ellipse(x,y,4,7,0,0,Math.PI*2);
+  c.fill();
+  c.fillStyle='#bba16a';
+  c.fillRect(x-3,y-10,6,4);
+}else{
+  // 六角冰晶雪花
+  c.translate(x,y);
+  c.strokeStyle='#c8eaff';
+  c.lineWidth=1.2;
+  c.shadowColor='#9bdcff';
+  c.shadowBlur=5;
+  for(let s=0;s<6;s++){
+    c.rotate(Math.PI/3);
+    c.beginPath();
+    c.moveTo(0,0);
+    c.lineTo(0,-12);
+    c.moveTo(0,-6);
+    c.lineTo(-4,-10);
+    c.moveTo(0,-6);
+    c.lineTo(4,-10);
+    c.stroke();
+  }
+}
+c.restore();
+
   }
  }
  // 星星飞过的位置留下发光丝带
