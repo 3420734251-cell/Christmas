@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Merry Christmas</title>
 <script>
-// 在这里改数字或引号里的内容。保存后刷新，单击开关音乐，双击重播动画。
+// 在这里改数字或引号里的内容。保存后刷新，双击重播动画。
 const config = {
   message: "Merry Christmas,恩恩",
   treeWidth: 0.92, // 树宽比例
-  brightness: 2, // 光点亮度
+  brightness: 1.25, // 光点亮度
   codeTop: 8, // 左边代码距离顶部的百分比
   font: "Script", // 也可以改成 Times New Roman
   codeOpacity: 0.16, // 左侧代码浓度，0 隐藏，0.3 更明显
@@ -22,7 +22,7 @@ const config = {
 };
 </script>
 <style>
-body{margin:0;background:black;display:grid;place-items:center;height:100dvh;overflow:hidden}
+body{-webkit-text-size-adjust:none;text-size-adjust:none;margin:0;background:black;display:grid;place-items:center;height:100dvh;overflow:hidden}
 main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;cursor:pointer}
 canvas{width:100%;height:100%;display:block}
 div{position:absolute;bottom:2.3%;width:100%;text-align:center;color:#eef6ff;font:normal 4.8cqw/1.25 Georgia,serif;text-shadow:0 0 12px #9acaff;opacity:0;pointer-events:none}
@@ -31,7 +31,7 @@ pre{position:absolute;left:4%;top:8%;height:52%;width:25%;overflow:hidden;white-
 <main><canvas width="1600" height="900"></canvas><div></div><pre></pre></main>
 <script>
 const c=document.querySelector('canvas').getContext('2d'), label=document.querySelector('div');
-label.innerHTML='Merry Christmas,<span style="font-size:48%!important;-webkit-text-size-adjust:none;text-size-adjust:none;font-family:STXingkai,STLiti,KaiTi,cursive;font-style:normal;letter-spacing:0.04em;margin-left:0.12em;">恩恩</span>';
+label.innerHTML='Merry Christmas,<span style="font-size:2.3cqw!important;-webkit-text-size-adjust:none;text-size-adjust:none;font-family:STXingkai,STLiti,KaiTi,cursive;font-style:normal;letter-spacing:0.04em;margin-left:0.12em;">恩恩</span>';
 label.style.fontFamily=config.font+',KaiTi,"STKaiti","Songti SC",serif' ;
 
 const code=document.querySelector('pre');
@@ -108,64 +108,37 @@ function aurora(t){
 }
 const snow=make(config.snow,()=>[random()*1600,random()*900,random()**3*4+1,random()*6]);
 // 以树枝为单位生成针叶，越靠近树顶，半径越小
-const branches=make(300,i=>{
- let h=(i+random())/300,angle=i*2.4,r=254*config.treeWidth*(1-h)**.81*(.65+.35*random());
- return [h,angle,r,make(180,()=>[random(),noise(),noise(),random()**4*2.9+.7])];
+const greens=['#125d43','#23886a','#4cb89a','#87d9b7','#c0f0d7'];
+const branches=make(600,i=>{
+ let h=(i+random())/600,angle=i*2.39996;
+ let tier=.79+.21*Math.pow(.5+.5*cos(h*TAU*9),2);
+ let r=315*config.treeWidth*(1-h)**.83*tier*(.78+.22*random());
+ return [h,angle,r,make(180,()=>[random()**.85,noise(),noise(),random()**3*2.8+.95,Math.floor(random()*5)])];
 });
-const rings=make(6500,i=>[random()*TAU,320+(i%4)*102+noise()*10,random()*2.7]);
+const rings=make(7200,i=>[random()*TAU,320+(i%4)*102+noise()*13,random()*2.5]);
+const ornaments=make(43,i=>[(i+.5)/46,i*2.39996,6+random()*6,i%5]);
+const fireworks=make(100,()=>[random()*TAU,random()**.5,random()]);
 function spiral(u){
- let angle=u*TAU*config.turns+1.9,r=345*config.treeWidth*(1-u)**.94;
- return [800+r*cos(angle),729-557*u+sin(angle)*r*.092];
+ let angle=u*TAU*config.turns+1.9,r=318*config.treeWidth*(1-u)**.83;
+ return [800+r*cos(angle),720-552*u+sin(angle)*r*.092];
 }
 function star(x,y,t){
- c.save();c.translate(x,y);
- halo(0,0,71,'#77bbff',.42);halo(0,0,29,'#ffffff',.9);
- for(let i=0;i<8;i++){
-  c.rotate(PI/4);
-  let l=(i%2?92:49)*(1+.12*sin(3*t));
-  path([[0,0],[0,l]],'#d6efff',1,.44);
-  path([[0,0],[0,l*.5]],'#dcf4ff',2,.65);
- }
- c.beginPath();
- for(let i=0;i<10;i++){
-  let r=i%2?10:24,a=i*PI/5-PI/2;
-  c.lineTo(r*cos(a),r*sin(a));
- }
- c.fillStyle='#fff';c.globalAlpha=.95;c.fill();c.restore();
+ c.save();c.translate(x,y);halo(0,0,58,'#e7b45d',.25);
+ for(let scale of [1,.78]){
+ let pts=make(11,i=>{let a=i*PI/5-PI/2,r=(i%2?14:34)*scale;return [r*cos(a),r*sin(a)]});
+ path(pts,'#ffe0a0',5,.13);path(pts,'#fff0c5',1.8,.95);
+ for(let i=0;i<10;i++)for(let j=0;j<9;j++){
+ let u=j/9;c.fillStyle='#fff5d6';dot(pts[i][0]*(1-u)+pts[i+1][0]*u,pts[i][1]*(1-u)+pts[i+1][1]*u,1.6,.6+.4*sin(t*4+i+j));}
+ }c.restore();
+}
+function ornament(x,y,r,type,fade){
+ c.save();c.globalCompositeOperation='source-over';c.globalAlpha=fade;
+ if(type===4){c.fillStyle='#b82e42';for(let k of [-1,1]){c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+k*r*2,y-r*1.5,x+k*r*1.5,y+r*.3);c.quadraticCurveTo(x+k*r,y+r,x,y);c.fill();}c.strokeStyle='#d94c56';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+r*1.6);c.moveTo(x,y);c.lineTo(x+5,y+r*1.5);c.stroke();}
+ else {let colors=[['#ffd0c7','#bd3340','#58121d'],['#fff2c0','#d3a34c','#78501d'],['#ffffff','#b5c9ce','#52696e']][type%3];let g=c.createRadialGradient(x-r*.35,y-r*.4,.3,x,y,r);g.addColorStop(0,colors[0]);g.addColorStop(.35,colors[1]);g.addColorStop(1,colors[2]);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle='#cdb78a';c.fillRect(x-r*.22,y-r-2,r*.44,3);}
+ c.restore();
 }
 let start;
-// 用浏览器合成《平安夜》的音乐盒旋律
-let audio, next, step=0;
-const melody=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
- ...Array(2).fill([[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3]]).flat(),
- [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
-function play(){
- if(!audio||audio.state!=='running')return;
- next=Math.max(next,audio.currentTime);
- while(next<audio.currentTime+.4){
-  const [note,length]=melody[step++%melody.length];
-  for(const [multiple,level] of [[1,.7],[2,.13],[3,.035]]){
-   const osc=audio.createOscillator(),gain=audio.createGain();
-   osc.frequency.value=440*2**((note-69)/12)*multiple;
-   gain.gain.setValueAtTime(0,next);
-   gain.gain.linearRampToValueAtTime(config.volume*level,next+.025);
-   gain.gain.exponentialRampToValueAtTime(.00001,next+2.8);
-   osc.connect(gain).connect(audio.destination);
-   osc.start(next);osc.stop(next+2.9);
-  }
-  next+=length*.49;
- }
-}
-setInterval(play,120);
 const stage=document.querySelector('main');
-let clickTimer;
-stage.onclick=e=>{clearTimeout(clickTimer);if(e.detail===1)clickTimer=setTimeout(toggleMusic,240)};
-function toggleMusic(){
-
- if(!audio){audio=new AudioContext();next=audio.currentTime;}
- else if(audio.state==='running'){audio.suspend();return;}
- audio.resume().then(play);
-};
 stage.ondblclick=()=>{start=undefined;config.preview=false};
 function frame(ms){
  start??=ms;
@@ -176,82 +149,31 @@ function frame(ms){
  let progress=clamp(t/config.seconds),spin=t*config.speed;
  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(bg,0,0);c.save();c.scale(1,.96);
  c.globalCompositeOperation='lighter';aurora(t);
- c.fillStyle='#a1caff';
- for(let [a,r,q] of rings)dot(800+r*cos(a+spin),741+r*.12*sin(a+spin),q,.21*clamp(t-r/240+1));
- for(let [h,angle,r,needles] of branches){
-  let fade=clamp((progress-h)*19);
-  if(!fade)continue;
-  let a=angle+spin,X=cos(a)*r,Z=sin(a)*r;
- c.fillStyle=["#a6c8ff","#ff9ecb","#ffe09a","#b69cff","#8ce8d5","#e4efff"][Math.floor(h*300)%6];
-  for(let [u,j,k,q] of needles){
-   let x=800+X*u+j*(10+u*24),y=695-h*530+Z*u*.1+u*43+k*14-14*u**5;
-   dot(x,y,q*0.65,config.brightness*fade*(.23+.13*sin(a)+.21*u)*(.8+.2*sin(t*2+j*12)));
-  }
-  if(Math.round(h*300)%12===0){
-   let x=800+X*.88,y=732-h*530+Z*.085;
-   
-let type=Math.floor(h*300/12)%4;
-c.save();
-c.globalAlpha=fade*.8;
-c.globalCompositeOperation='source-over';
-
-if(type===0 || type===1){
-  // 红色和金色圣诞挂球
-  let g=c.createRadialGradient(x-2,y-3,1,x,y,6);
-  g.addColorStop(0,type===0?'#ffcaca':'#fff8d0');
-  g.addColorStop(.4,type===0?'#e83d55':'#edb94b');
-  g.addColorStop(1,type===0?'#710d25':'#976019');
-  c.fillStyle=g;
-  c.beginPath();
-  c.arc(x,y,6,0,Math.PI*2);
-  c.fill();
-  c.fillStyle='#d9bf86';
-  c.fillRect(x-2,y-8,4,3);
-}else if(type===2){
-  // 暖金色小灯
-  halo(x,y,22,'#ffce65',fade*.65);
-  c.globalAlpha=fade;
-  c.fillStyle='#fff0b0';
-  c.beginPath();
-  c.ellipse(x,y,4,7,0,0,Math.PI*2);
-  c.fill();
-  c.fillStyle='#bba16a';
-  c.fillRect(x-3,y-10,6,4);
-}else{
-  // 六角冰晶雪花
-  c.translate(x,y);
-  c.strokeStyle='#c8eaff';
-  c.lineWidth=1.2;
-  c.shadowColor='#9bdcff';
-  c.shadowBlur=5;
-  for(let s=0;s<6;s++){
-    c.rotate(Math.PI/3);
-    c.beginPath();
-    c.moveTo(0,0);
-    c.lineTo(0,-12);
-    c.moveTo(0,-6);
-    c.lineTo(-4,-10);
-    c.moveTo(0,-6);
-    c.lineTo(4,-10);
-    c.stroke();
-  }
-}
-c.restore();
-
-  }
+ c.fillStyle='#f0c9ee';
+ for(let [a,r,q] of rings)dot(800+r*cos(a+spin),741+r*.12*sin(a+spin),q,.38*clamp(t-r/240+1));
+ // Depth-sort branches and ornaments together, so the rear decorations are occluded.
+ const items=branches.map(v=>({v,z:sin(v[1]+spin)*v[2]}));
+ for(let o of ornaments){let [h,a,r,type]=o;let rad=305*config.treeWidth*(1-h)**.83;items.push({o,z:sin(a+spin)*rad});}
+ items.sort((a,b)=>a.z-b.z);
+ c.globalCompositeOperation='source-over';
+ for(let item of items){
+ if(item.o){let [h,a,r,type]=item.o;let fade=clamp((progress-h)*19),rad=305*config.treeWidth*(1-h)**.83; if(fade)ornament(800+cos(a+spin)*rad,695-h*530+sin(a+spin)*rad*.17,r*(1-h*.35),type,fade);continue;}
+ let [h,angle,r,needles]=item.v,fade=clamp((progress-h)*19);if(!fade)continue;
+ let a=angle+spin,X=cos(a)*r,Z=sin(a)*r;
+ for(let [u,j,k,q,col] of needles){
+ let x=800+X*u+j*(4+u*15),y=695-h*530+Z*u*.17+u*29+k*(5+u*12)-12*u**5;
+ c.fillStyle=greens[col];dot(x,y,q,fade*(.48+.3*u)*(.85+.15*sin(t*2+j*12)));
  }
- // 星星飞过的位置留下发光丝带
- let pts=make(Math.floor(progress*2400)+1,i=>spiral(i/2400));
- for(let [w,a] of [[15,.045],[7,.12],[3,.32],[1.4,.86]]) {
-  for(let i=1;i<pts.length;i++){
-    let fade = Math.min(1,i/180);
-    path([pts[i-1],pts[i]],'#cfe7ff',w,a*fade);
-  }
-}
- c.fillStyle='#ffffff';
- for(let i=0;i<pts.length;i+=2){
-  let [x,y]=pts[i];dot(x+4*sin(i*43),y+5*sin(i*7),2.6,.5+.45*sin(i+t*3));
  }
+ c.globalCompositeOperation='lighter';
+ let pts=make(Math.floor(progress*1700)+1,i=>spiral(i/1700));
+ for(let i=0;i<pts.length;i++){
+ let [x,y]=pts[i];let u=i/1700,front=sin(u*TAU*config.turns+1.9)>-.12;
+ if(!front && progress>=1)continue;
+ c.fillStyle='#eab75c';dot(x+3*sin(i*43),y+3*sin(i*7),2.1,.65);
+ if(i%18===0){halo(x,y,11,'#ffbd59',.35);c.fillStyle='#fff0bc';dot(x,y,3.6,.95);}
+ }
+ if(progress>.98){let f=((t-config.seconds)/3.8)%1;if(f<.8){c.fillStyle='#e8e5ff';for(let [a,r,q] of fireworks)dot(1250+cos(a)*r*f*145,225+sin(a)*r*f*145+f*f*20,1.8,Math.max(0,(1-f/.8)*q));}}
  let [x,y]=spiral(progress);
  star(x,y-45*clamp((t-config.seconds)*2),t);
  c.fillStyle='#e1efff';
