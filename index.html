@@ -45,7 +45,7 @@ function typing(t){
  const n=Math.floor(t*23);
  if(last===n)return;
  last=n;
- const stream=lines.repeat(2);S
+ const stream=lines.repeat(2);
  const end=lines.length+n%lines.length;
  code.textContent=stream.slice(Math.max(0,end-460),end);
  code.scrollTop=code.scrollHeight;
@@ -134,38 +134,7 @@ function star(x,y,t){
  c.fillStyle='#fff';c.globalAlpha=.95;c.fill();c.restore();
 }
 let start;
-// 用浏览器合成《平安夜》的音乐盒旋律
-let audio, next, step=0;
-const melody=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
- ...Array(2).fill([[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3]]).flat(),
- [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
-function play(){
- if(!audio||audio.state!=='running')return;
- next=Math.max(next,audio.currentTime);
- while(next<audio.currentTime+.4){
-  const [note,length]=melody[step++%melody.length];
-  for(const [multiple,level] of [[1,.7],[2,.13],[3,.035]]){
-   const osc=audio.createOscillator(),gain=audio.createGain();
-   osc.frequency.value=440*2**((note-69)/12)*multiple;
-   gain.gain.setValueAtTime(0,next);
-   gain.gain.linearRampToValueAtTime(config.volume*level,next+.025);
-   gain.gain.exponentialRampToValueAtTime(.00001,next+2.8);
-   osc.connect(gain).connect(audio.destination);
-   osc.start(next);osc.stop(next+2.9);
-  }
-  next+=length*.49;
- }
-}
-setInterval(play,120);
 const stage=document.querySelector('main');
-let clickTimer;
-stage.onclick=e=>{clearTimeout(clickTimer);if(e.detail===1)clickTimer=setTimeout(toggleMusic,240)};
-function toggleMusic(){
-
- if(!audio){audio=new AudioContext();next=audio.currentTime;}
- else if(audio.state==='running'){audio.suspend();return;}
- audio.resume().then(play);
-};
 stage.ondblclick=()=>{start=undefined;config.preview=false};
 function frame(ms){
  start??=ms;
