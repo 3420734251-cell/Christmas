@@ -145,7 +145,7 @@ const mix=(a,b,u)=>a+(b-a)*u;
 const splash=make(240,()=>[random()*TAU,random(),random(),random()]);
 function flight(t){
  const xs=[470,675,845], ys=[692,692,692];
- if(t<.48){let u=clamp(t/.48);return [mix(340,470,u),692-205*(1-u*u)];}
+ if(t<.48){let u=clamp(t/.48);return [mix(340,470,u),692-205*(1-(.42*u+.58*u*u))];}
  if(t<1.55){let k=t<1.06?0:1,A=impacts[k],B=impacts[k+1],u=clamp((t-A)/(B-A));return [mix(xs[k],xs[k+1],u),692-(k?45:86)*4*u*(1-u)];}
  let u=clamp((t-1.55)/(config.intro-1.55)),a=1.9-TAU*(1-u),r=318*config.treeWidth*smooth(u);return [800+45*(1-smooth(u))+r*cos(a),mix(692,720,smooth(u))+sin(a)*r*.092];
 }
@@ -170,7 +170,8 @@ function opening(t){
 const skyDust=make(8500,()=>{let a=random()*TAU,r=Math.sqrt(-2*Math.log(Math.max(.00001,random())));return [800+cos(a)*r*430,390+sin(a)*r*255,random()*TAU,random(),random(),random()];});
 function gatherStars(t){
  c.globalCompositeOperation='lighter';
- const [tx,ty]=flight(0), p=clamp(t/config.gather);
+ const p=clamp(t/config.gather), lead=.22, move=Math.max(0,t-config.gather+lead);
+ const [tx,ty]=flight(move);
  for(let [sx,sy,a,q,w,k] of skyDust){
   let delay=.12+.38*q, u=smooth(clamp((p-delay)/(1-delay)));
   let drift=18*sin(t*.7+a), dx=sx-tx,dy=sy-ty;
@@ -186,7 +187,7 @@ function gatherStars(t){
  if(reveal>0){
   c.save();c.globalAlpha=1;
   // Same star geometry and orientation as the first flight frame.
-  magicStar(tx,ty,t-config.gather,.65,-.28,reveal);
+  magicStar(tx,ty,move,.65,.38*sin(move*5)-.28,reveal);
   c.restore();
  }
 }
@@ -200,14 +201,14 @@ function frame(ms){
 
  if(config.preview)t+=config.gather+config.intro+config.seconds+3;
  if(config.loop)t%=Math.max(15,config.gather+config.intro+config.seconds+6);
- let elapsed=t-config.gather; t=Math.max(0,elapsed-config.intro);
+ let elapsed=t-config.gather+.22; t=Math.max(0,elapsed-config.intro);
  let progress=clamp(t/config.seconds),spin=t*config.speed;
  let light=elapsed<0?.10*smooth(clamp((elapsed+.65)/.65)):.10+.90*smooth(clamp(elapsed/2.65));
  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#000000';c.fillRect(0,0,1600,900);
  c.globalAlpha=light;c.drawImage(bg,0,0);c.globalAlpha=1;c.save();c.scale(1,.96);
 
  c.globalCompositeOperation='lighter';aurora(elapsed+config.gather,smooth(clamp((elapsed-.05)/2.75)));
- c.save();c.translate(800,741);c.scale(1.25,1.08);c.translate(-800,-741);if(elapsed<0)gatherStars(elapsed+config.gather);else opening(elapsed);c.restore();
+ c.save();c.translate(800,741);c.scale(1.25,1.08);c.translate(-800,-741);if(elapsed<.22)gatherStars(elapsed+config.gather-.22);else opening(elapsed);c.restore();
  if(elapsed<config.intro){c.fillStyle='#e1efff';for(let [x,y,r,a] of snow)dot(x+14*sin(elapsed+a),(y+(elapsed+config.gather)*9*r)%900,r,smooth(clamp((elapsed-.4)/2.5))*(.3+.2*sin(a+elapsed)));c.restore();label.style.opacity=0;requestAnimationFrame(frame);return;}
  c.fillStyle='#f0c9ee';
  for(let [a,r,q] of rings)dot(800+r*cos(a+spin),741+r*.12*sin(a+spin),q,.38*clamp(t-r/240+1)*clamp(t*1.5));
