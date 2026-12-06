@@ -23,12 +23,12 @@ const config = {
 </script>
 <style>
 body{-webkit-text-size-adjust:none;text-size-adjust:none;margin:0;background:black;display:grid;place-items:center;height:100dvh;overflow:hidden}
-main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;cursor:pointer}
+main{width:min(100vw,177.77dvh);aspect-ratio:8/6;position:relative;container-type:inline-size;cursor:pointer}
 canvas{width:100%;height:100%;display:block}
 div{position:absolute;bottom:2.3%;width:100%;text-align:center;color:#eef6ff;font:normal 4.8cqw/1.25 Georgia,serif;text-shadow:0 0 12px #9acaff;opacity:0;pointer-events:none}
 pre{position:absolute;left:4%;top:8%;height:52%;width:25%;overflow:hidden;white-space:pre-wrap;font:1cqw/1.55 Consolas,monospace;color:#b5d6fc;mask-image:linear-gradient(transparent,#000 20%,#000 90%,transparent);pointer-events:none}
 </style>
-<main><canvas width="1600" height="900"></canvas><div></div><pre></pre></main>
+<main><canvas width="3200" height="1800"></canvas><div></div><pre></pre></main>
 <script>
 const c=document.querySelector('canvas').getContext('2d'), label=document.querySelector('div');
 label.innerHTML='Merry Christmas,<span style="font-size:2.3cqw!important;-webkit-text-size-adjust:none;text-size-adjust:none;font-family:STXingkai,STLiti,KaiTi,cursive;font-style:normal;letter-spacing:0.04em;margin-left:0.12em;">恩恩</span>';
@@ -141,6 +141,7 @@ let start;
 const stage=document.querySelector('main');
 stage.ondblclick=()=>{start=undefined;config.preview=false};
 function frame(ms){
+  c.setTransform(2,0,0,2,0,0);
  start??=ms;
  let t=(ms-start)/1000;
  typing(t);
@@ -152,6 +153,10 @@ function frame(ms){
  c.fillStyle='#f0c9ee';
  for(let [a,r,q] of rings)dot(800+r*cos(a+spin),741+r*.12*sin(a+spin),q,.38*clamp(t-r/240+1));
  // Depth-sort branches and ornaments together, so the rear decorations are occluded.
+ c.save();
+c.translate(800,741);
+c.scale(1.25,1.08);
+c.translate(-800,-741);
  const items=branches.map(v=>({v,z:sin(v[1]+spin)*v[2]}));
  for(let o of ornaments){let [h,a,r,type]=o;let rad=305*config.treeWidth*(1-h)**.83;items.push({o,z:sin(a+spin)*rad});}
  items.sort((a,b)=>a.z-b.z);
@@ -176,6 +181,7 @@ function frame(ms){
  if(progress>.98){let f=((t-config.seconds)/3.8)%1;if(f<.8){c.fillStyle='#e8e5ff';for(let [a,r,q] of fireworks)dot(1250+cos(a)*r*f*145,225+sin(a)*r*f*145+f*f*20,1.8,Math.max(0,(1-f/.8)*q));}}
  let [x,y]=spiral(progress);
  star(x,y-45*clamp((t-config.seconds)*2),t);
+ c.restore();
  c.fillStyle='#e1efff';
  for(let [x,y,r,a] of snow)dot(x+14*sin(t+a),(y+t*9*r)%900,r,.3+.2*sin(a+t));
  c.restore();label.style.opacity=clamp((t-config.seconds-.8)/1.7);
