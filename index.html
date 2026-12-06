@@ -31,7 +31,7 @@ pre{position:absolute;left:4%;top:8%;height:52%;width:25%;overflow:hidden;white-
 <main><canvas width="1600" height="900"></canvas><div></div><pre></pre></main>
 <script>
 const c=document.querySelector('canvas').getContext('2d'), label=document.querySelector('div');
-label.textContent=config.message;
+label.innerHTML='Merry Christmas，<span style="font-size:60%;font-family:STXingkai,KaiTi,cursive;font-style:italic;">恩恩</span>';
 label.style.fontFamily=config.font+',KaiTi,"STKaiti","Songti SC",serif' ;
 
 const code=document.querySelector('pre');
@@ -134,7 +134,38 @@ function star(x,y,t){
  c.fillStyle='#fff';c.globalAlpha=.95;c.fill();c.restore();
 }
 let start;
+// 用浏览器合成《平安夜》的音乐盒旋律
+let audio, next, step=0;
+const melody=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
+ ...Array(2).fill([[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3]]).flat(),
+ [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
+function play(){
+ if(!audio||audio.state!=='running')return;
+ next=Math.max(next,audio.currentTime);
+ while(next<audio.currentTime+.4){
+  const [note,length]=melody[step++%melody.length];
+  for(const [multiple,level] of [[1,.7],[2,.13],[3,.035]]){
+   const osc=audio.createOscillator(),gain=audio.createGain();
+   osc.frequency.value=440*2**((note-69)/12)*multiple;
+   gain.gain.setValueAtTime(0,next);
+   gain.gain.linearRampToValueAtTime(config.volume*level,next+.025);
+   gain.gain.exponentialRampToValueAtTime(.00001,next+2.8);
+   osc.connect(gain).connect(audio.destination);
+   osc.start(next);osc.stop(next+2.9);
+  }
+  next+=length*.49;
+ }
+}
+setInterval(play,120);
 const stage=document.querySelector('main');
+let clickTimer;
+stage.onclick=e=>{clearTimeout(clickTimer);if(e.detail===1)clickTimer=setTimeout(toggleMusic,240)};
+function toggleMusic(){
+
+ if(!audio){audio=new AudioContext();next=audio.currentTime;}
+ else if(audio.state==='running'){audio.suspend();return;}
+ audio.resume().then(play);
+};
 stage.ondblclick=()=>{start=undefined;config.preview=false};
 function frame(ms){
  start??=ms;
@@ -151,14 +182,14 @@ function frame(ms){
   let fade=clamp((progress-h)*19);
   if(!fade)continue;
   let a=angle+spin,X=cos(a)*r,Z=sin(a)*r;
-  c.fillStyle=config.color;
+  c.fillStyle=[config.color,"#ffffff","#ffd700","#ffb6d9","#d8b4fe","#a8ffe0"][Math.floor(h*300)%6];
   for(let [u,j,k,q] of needles){
    let x=800+X*u+j*(7+u*16),y=695-h*530+Z*u*.1+u*43+k*14-14*u**5;
    dot(x,y,q*1.08,config.brightness*fade*(.23+.13*sin(a)+.21*u)*(.8+.2*sin(t*2+j*12)));
   }
   if(Math.round(h*300)%8===0){
    let x=800+X*.88,y=732-h*530+Z*.085;
-   halo(x,y,12,['#ff2949','#ffc64b','#c7eaff'][Math.floor(h*300)%3],fade*.9);
+   halo(x,y,16,['#ff2949','#ffc64b','#c7eaff','#ff85d5','#b388ff','#80ffcc'][Math.floor(h*300)%6],fade*.95);
    halo(x-2,y-2,3,'#fff',fade);
   }
  }
